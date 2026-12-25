@@ -1,0 +1,10 @@
+[package]
+name = "tracer-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+visioncortex = "0.8"
+vtracer = "0.6"
