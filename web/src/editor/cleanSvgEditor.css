@@ -1,0 +1,176 @@
+.clean-svg-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+
+.clean-svg-viewport.bg-checkerboard {
+  background: repeating-conic-gradient(#26282c 0 25%, #1f2124 0 50%) 0 0 / 20px 20px;
+}
+
+.clean-svg-viewport.bg-white {
+  background: #ffffff;
+}
+
+.clean-svg-viewport.bg-dark {
+  background: #0c0d0e;
+}
+
+.clean-svg-viewport[data-tool="erase"],
+.clean-svg-viewport[data-tool="brush"],
+.clean-svg-viewport[data-tool="colorDelete"] {
+  cursor: crosshair;
+}
+
+.clean-svg-viewport[data-tool="marquee"] {
+  cursor: cell;
+}
+
+.clean-svg-viewport[data-tool="pan"],
+.clean-svg-viewport.is-space-pan {
+  cursor: grab;
+}
+
+.clean-svg-viewport.is-panning {
+  cursor: grabbing !important;
+}
+
+.clean-svg-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.clean-svg-stage .clean-svg-hover {
+  outline: none;
+  filter: drop-shadow(0 0 2px #ef4444);
+  stroke: #ef4444 !important;
+  stroke-width: 1.5px !important;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.7;
+}
+
+.clean-svg-marquee {
+  position: absolute;
+  pointer-events: none;
+  border: 1.5px dashed #ef4444;
+  background: rgba(239, 68, 68, 0.14);
+  z-index: 10;
+}
+
+/* Brushed shapes stay faintly visible and let the pointer reach what is below. */
+.clean-svg-stage .clean-svg-brushed {
+  opacity: 0.15;
+  pointer-events: none;
+}
+
+.clean-svg-stage svg {
+  display: block;
+  position: relative;
+}
+
+.clean-svg-original {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.clean-svg-original[hidden] {
+  display: none;
+}
+
+.clean-svg-stage .clean-svg-highlight {
+  stroke: #e8843c;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.clean-svg-viewport[data-tool="fill"],
+.clean-svg-viewport[data-tool="lasso"],
+.clean-svg-viewport[data-tool="keep"],
+.clean-svg-viewport[data-tool="eraseBg"] {
+  cursor: crosshair;
+}
+
+.region-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.node-handle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  background: #fff;
+  border: 1px solid #e8843c;
+  cursor: move;
+  z-index: 13;
+}
+
+.node-handle.control {
+  border-radius: 50%;
+  background: #e8843c;
+}
+
+.clean-svg-viewport[data-tool="eraser"] {
+  cursor: crosshair;
+}
+
+.clean-svg-viewport[data-tool="pencil"],
+.clean-svg-viewport[data-tool="pen"] {
+  cursor: crosshair;
+}
+
+.clean-svg-viewport[data-tool="select"] {
+  cursor: default;
+}
+
+/* Locked layers let the pointer through to what is below. */
+.clean-svg-stage g[data-locked] {
+  pointer-events: none;
+}
+
+.clean-svg-stage .clean-svg-selected {
+  filter: drop-shadow(0 0 1.5px #3b9dff) drop-shadow(0 0 1.5px #3b9dff);
+  cursor: move;
+}
+
+.pen-ink {
+  fill: none;
+}
+
+.pen-line {
+  stroke: #3b9dff;
+  stroke-width: 1.5;
+}
+
+.pen-handle {
+  stroke: #3b9dff;
+  stroke-width: 1;
+  fill: #3b9dff;
+}
+
+.pen-anchor {
+  fill: #fff;
+  stroke: #3b9dff;
+}
+
+.pen-anchor.first {
+  fill: #3b9dff;
+}
+
+/* Outline-only shapes can be clicked anywhere inside, for painting. */
+.clean-svg-stage path[fill="none"] {
+  pointer-events: visible;
+}
