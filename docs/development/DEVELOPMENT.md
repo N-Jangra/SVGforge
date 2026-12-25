@@ -10,7 +10,7 @@ Install the [prerequisites](../guides/PREREQUISITES.md) first.
 | `make e2e` | Browser tests against a production build |
 | `make preview` | Serves the production build |
 | `make package` | Archives and checksums into `dist/` |
-| `make clean` | Deletes build output |
+| `make clean` | Deletes build output and `web/node_modules` |
 | `make distclean` | Also deletes `web/node_modules` |
 
 After changing Rust code, run `make wasm` (the dev server does not rebuild it).

@@ -22,8 +22,7 @@ help:
 	@echo "make test       cargo tests"
 	@echo "make e2e        browser tests (needs Google Chrome)"
 	@echo "make package    archives into dist/"
-	@echo "make clean      remove build output"
-	@echo "make distclean  clean, plus web/node_modules"
+	@echo "make clean      remove build output and web/node_modules"
 
 build: cli web
 
@@ -59,9 +58,6 @@ package: build
 	tar -czf dist/$(CLI_PKG) -C bin svgforge
 	cd dist && sha256sum $(WEB_PKG) $(CLI_PKG) > SHA256SUMS
 
-clean:
+clean distclean:
 	cargo clean
-	rm -rf bin dist web/dist web/src/wasm
-
-distclean: clean
-	rm -rf web/node_modules
+	rm -rf bin dist web/dist web/src/wasm web/node_modules web/test-results web/playwright-report
