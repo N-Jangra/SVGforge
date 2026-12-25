@@ -1,0 +1,24 @@
+{
+  "name": "svgforge-web",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "wasm": "wasm-pack build ../crates/tracer-wasm --target web --release --out-dir ../../web/src/wasm",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  },
+  "dependencies": {
+    "onnxruntime-web": "^1.31.1",
+    "polygon-clipping": "^0.15.7",
+    "svgo": "^4.1.0"
+  }
+}

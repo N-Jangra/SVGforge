@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#161719" />
+    <title>SVGForge — Image to SVG & Clean SVG Editor</title>
+  </head>
+  <body data-empty>
+    <header class="topbar">
+      <div class="brand">
+        <img src="/icon.svg" alt="" /><h1>SVGForge</h1>
+        <details id="file-menu" class="menu">
+          <summary>File</summary>
+          <div class="menu-items">
+            <button type="button" id="open-button" data-open="file-input">Open image…</button><input type="file" id="file-input" accept="image/svg+xml,image/png,image/jpeg,image/webp,.svg" hidden />
+            <button type="button" data-open="project-input">Open project…</button><input type="file" id="project-input" accept=".svgforge,application/json" hidden />
+            <button id="btn-save-project">Save project</button>
+            <button type="button" data-open="batch-input">Batch convert…</button><input type="file" id="batch-input" accept="image/png,image/jpeg,image/webp" multiple hidden />
+          </div>
+        </details>
+        <span id="file-name"></span>
+      </div>
+      <div class="segmented" role="group" aria-label="View mode">
+        <button data-view="split">Split</button>
+        <button data-view="side">Side by side</button>
+        <button data-view="vector" class="active">Vector</button>
+        <button data-view="original">Original</button>
+      </div>
+      <div class="actions">
+        <div class="group" role="group" aria-label="Photo">
+          <button type="button" id="btn-new" data-open="file-input" title="Open a new photo" aria-label="Open a new photo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
+          <button type="button" id="btn-discard" title="Discard all manual changes and trace the photo again" aria-label="Discard all manual changes and trace the photo again"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6M4 4v5h5"/></svg><span>Discard</span></button>
+          <button type="button" id="btn-clear" title="Remove the photo and start over" aria-label="Remove the photo and start over"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg><span>Clear</span></button>
+        </div>
+        <div class="group" role="group" aria-label="History">
+          <button type="button" id="btn-undo" disabled title="Undo (Ctrl+Z)" aria-label="Undo (Ctrl+Z)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg><span>Undo</span></button>
+          <button type="button" id="btn-redo" disabled title="Redo (Ctrl+Y)" aria-label="Redo (Ctrl+Y)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg><span>Redo</span></button>
+        </div>
+        <button id="btn-download" class="primary" disabled>Download SVG</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <nav class="rail" aria-label="Editor tools">
+        <button data-tool-btn="select" title="Select and move shapes (V)" aria-label="Select and move shapes (V)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l13 9-6 1-3 6z"/></svg><span>Select</span></button>
+        <button data-tool-btn="pen" title="Pen: click for corners, drag for curves, Enter ends (P)" aria-label="Pen: trace a path (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l3-10 8-6 5 5-6 8z"/><path d="M4 20l7-7"/><circle cx="12" cy="12" r="1.500"/></svg><span>Pen</span></button>
+        <button data-tool-btn="pencil" title="Pencil: draw freehand and join lines (D)" aria-label="Pencil: draw freehand (D)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg><span>Pencil</span></button>
+        <button data-tool-btn="pan" title="Pan (H or Space)" aria-label="Pan (H or Space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Pan</span></button>
+        <hr />
+        <button data-tool-btn="eraser" title="Eraser: rub out part of a shape (R)" aria-label="Eraser: rub out part of a shape (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="3"/></svg><span>Eraser</span></button>
+        <button data-tool-btn="erase" title="Erase shape (E)" aria-label="Erase shape (E)" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21h13M5 15l8.5-9.5a2 2 0 0 1 3 0l2.5 2.5a2 2 0 0 1 0 3L11 19H9z"/><path d="m10 10 5 5"/></svg><span>Shape</span></button>
+        <button data-tool-btn="brush" title="Brush erase (B)" aria-label="Brush erase (B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6-8 8c-1 1-3 1-4 0l-2-2c-1-1-1-3 0-4z"/><path d="M5 19l-2 2"/></svg><span>Brush</span></button>
+        <button data-tool-btn="marquee" title="Box erase (M)" aria-label="Box erase (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="4 3"/></svg><span>Box</span></button>
+        <button data-tool-btn="colorDelete" title="Erase by color (C)" aria-label="Erase by color (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/><path d="m9.500 12.500 5 5m0-5-5 5"/></svg><span>By color</span></button>
+        <hr />
+        <button data-tool-btn="fill" title="Fill one shape (F)" aria-label="Fill one shape (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l7-7 7 7-7 7z"/><path d="M19 15s2 2.500 2 4a2 2 0 0 1-4 0c0-1.500 2-4 2-4z"/></svg><span>Fill</span></button>
+        <button data-tool-btn="lasso" title="Lasso (L)" aria-label="Lasso (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="9" rx="9" ry="6"/><path d="M7 14c-2 2 0 4-2 7"/></svg><span>Lasso</span></button>
+        <hr />
+        <button data-tool-btn="keep" title="Keep area (K)" aria-label="Keep area (K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg><span>Keep</span></button>
+        <button data-tool-btn="eraseBg" title="Remove area (X)" aria-label="Remove area (X)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 12h8"/></svg><span>Remove</span></button>
+        <hr />
+        <button data-tool-btn="nodes" title="Edit nodes (N)" aria-label="Edit nodes (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18C5 9 10 6 19 6"/><rect x="3" y="16" width="4" height="4"/><rect x="17" y="4" width="4" height="4"/></svg><span>Nodes</span></button>
+      </nav>
+
+      <section class="workspace">
+        <div id="tool-options">
+          <strong id="tool-name">Erase shape</strong>
+          <span id="tool-hint">Click a shape to delete it.</span>
+          <label data-for="fill lasso">Color<input type="color" id="fill-color" value="#e8843c" /></label>
+          <button type="button" id="btn-eyedropper" data-for="fill lasso pen pencil select" title="Pick a color from the screen">Pick color</button>
+          <label data-for="lasso">Action<select id="lasso-action"><option value="delete">Delete shapes</option><option value="recolor">Recolor shapes</option><option value="remove">Make area transparent</option><option value="fill">Fill area</option></select></label>
+          <label data-for="eraser keep eraseBg">Size<input type="range" id="brush-size-range" min="2" max="60" value="14" /><output id="brush-size-val">14</output></label>
+          <label data-for="pen"><select id="pen-mode" aria-label="Pen mode"><option value="points">Points and curves</option><option value="free">Freehand</option><option value="line">Line</option><option value="rect">Rectangle</option><option value="ellipse">Ellipse</option></select></label>
+          <label data-for="pen pencil"><input type="checkbox" id="pen-fill-check" />Fill<input type="color" id="pen-fill" value="#e8843c" aria-label="Pen fill color" /></label>
+          <label data-for="pen pencil">Line<input type="color" id="pen-stroke" value="#e8843c" aria-label="Pen line color" /><input type="number" id="pen-width" min="0" max="100" value="2" aria-label="Pen line width" /></label>
+          <label data-for="pen pencil"><input type="checkbox" id="pen-close-check" />Close path</label>
+          <label data-for="pen pencil">Smooth<input type="range" id="pen-smooth" min="0.5" max="10" step="0.5" value="2" /></label>
+          <label data-for="pen pencil" title="Open lines that touch become one"><input type="checkbox" id="pen-join-check" checked />Join lines</label>
+          <label data-for="nodes"><select id="node-mode" aria-label="Point editing"><option value="move">Move points</option><option value="add">Add points</option><option value="delete">Delete points</option></select></label>
+          <label data-for="pen pencil nodes">Photo<input type="range" title="Photo overlay" id="pen-reference" min="0" max="100" value="40" /></label>
+          <span data-for="lasso keep eraseBg" class="area-actions"><button id="btn-undo-area" disabled>Undo area</button><button id="btn-clear-areas" disabled>Clear areas</button></span>
+        </div>
+        <div id="sketch-bar" role="group" aria-label="Auto layout" hidden>
+          <div data-stage="review">
+            <strong>1. Review</strong>
+            <select id="sketch-detail" aria-label="Sketch detail" title="Sketch detail"><option value="simple">Simple</option><option value="balanced" selected>Balanced</option><option value="detailed">Detailed</option></select>
+            <span class="segmented"><button id="sketch-select" data-sketch-tool="select">Select</button><button id="sketch-nodes" data-sketch-tool="nodes">Points</button><button id="sketch-remove" data-sketch-tool="erase">Remove</button><button id="sketch-pen" data-sketch-tool="pen">Draw</button></span>
+            <span class="push"><button id="sketch-cancel">Cancel</button><button id="sketch-approve" class="primary">Approve</button></span>
+          </div>
+          <div data-stage="color">
+            <strong>2. Color</strong>
+            <span id="sketch-swatches"></span>
+            <input type="color" id="sketch-custom" value="#e8843c" aria-label="Custom color" title="Custom color" />
+            <span class="segmented"><button id="sketch-paint" data-sketch-tool="fill">Paint</button></span>
+            <button id="sketch-photo-colors" title="Paint every shape with its color from the photo">Photo colors</button>
+            <button id="sketch-outlines" title="Show or hide the lines of painted shapes">Outlines</button>
+            <span class="push"><button id="sketch-back">Back</button><button id="sketch-done" class="primary">Done</button></span>
+          </div>
+        </div>
+        <div id="complexity-warning" class="warning" role="alert" hidden>
+          <span id="complexity-text"></span>
+          <button id="btn-simplify">Simplify</button>
+        </div>
+        <div class="stage-area">
+          <div id="svg-editor-root" class="editor-mount" role="application" aria-label="SVG editor canvas" tabindex="0"></div>
+          <div id="busy" role="status" hidden><i></i>Tracing…</div>
+
+          <div id="dropzone" class="empty">
+            <img src="/icon.svg" alt="" />
+            <h2>Drop an image to vectorize</h2>
+            <p>SVG, PNG, JPG or WebP. You can also paste from the clipboard.</p>
+            <button type="button" class="primary" data-open="file-input">Choose file</button>
+            <small>Everything runs on this device. Nothing is uploaded.</small>
+          </div>
+
+          <div class="dock right">
+            <button id="btn-zoom-out" aria-label="Zoom out">−</button>
+            <span id="zoom-val">100%</span>
+            <button id="btn-zoom-in" aria-label="Zoom in">+</button>
+            <button id="btn-fit" title="Fit to view (0)">Fit</button>
+          </div>
+          <div class="dock left" role="group" aria-label="Canvas background">
+            <button data-bg-btn="checkerboard" class="active">Grid</button>
+            <button data-bg-btn="white">Light</button>
+            <button data-bg-btn="dark">Dark</button>
+          </div>
+        </div>
+        <input type="range" id="compare-range" min="0" max="100" value="50" aria-label="Before / after divider" hidden />
+        <footer class="statusbar">
+          <span id="status-text" role="status">Ready</span>
+          <div id="infobar"></div>
+          <span id="metrics-text" class="sr-only">Shapes: 0 | Zoom: 100%</span>
+        </footer>
+      </section>
+
+      <aside class="inspector" aria-label="Settings">
+        <div class="quick">
+          <button id="btn-auto-cutout">Auto cutout</button>
+          <button id="btn-auto-layout" title="Sketch the shapes as paths you can edit and paint">Auto layout</button>
+          <button id="btn-compare-results" title="Compare results">Compare</button>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Settings groups">
+          <button role="tab" id="tab-trace" aria-controls="panel-trace" aria-selected="true" tabindex="0">Trace</button>
+          <button role="tab" id="tab-colors" aria-controls="panel-colors" aria-selected="false" tabindex="-1">Colors</button>
+          <button role="tab" id="tab-background" aria-controls="panel-background" aria-selected="false" tabindex="-1">Background</button>
+          <button role="tab" id="tab-layers" aria-controls="panel-layers" aria-selected="false" tabindex="-1">Layers</button>
+          <button role="tab" id="tab-finish" aria-controls="panel-finish" aria-selected="false" tabindex="-1">Finish</button>
+        </div>
+        <div class="sections">
+        <div class="tabpanel" role="tabpanel" id="panel-trace" aria-labelledby="tab-trace">
+      <details open>
+        <summary>Image type</summary>
+        <div class="body">
+          <div class="cards" role="group" aria-label="Image type">
+            <button class="card" data-type="auto" aria-pressed="true" title="Detect from the image">Auto</button>
+            <button class="card" data-type="logo" aria-pressed="false" title="Flat colors, crisp edges">Logo</button>
+            <button class="card" data-type="photo" aria-pressed="false" title="Many colors, soft gradients">Photo</button>
+            <button class="card" data-type="sketch" aria-pressed="false" title="Line art, two tones">Sketch</button>
+            <button class="card" data-type="silhouette" aria-pressed="false" title="One color for cutting or vinyl">Silhouette</button>
+          </div>
+          <p class="hint" id="auto-result">Detected on upload</p>
+          <label class="field">Preset<select id="preset-select"></select></label>
+          <label class="field">Trace style<select id="trace-style"><option value="fill">Fill (shapes overlap)</option><option value="cutout">Cutout (no overlap)</option><option value="solid">Solid fill (one color)</option><option value="outline">Outline only</option></select></label>
+          <label class="switch" title="Fill around the shapes and leave the shapes empty"><span>Inverse fill / cutout</span><input type="checkbox" id="inverse-check" /></label>
+          <p class="hint">Solid, outline and inverse use the line color under “Line art and silhouette”.</p>
+          <div class="field">Quality
+            <div class="segmented" role="group" aria-label="Quality"><button data-quality="1" class="active">High</button><button data-quality="0.75">Medium</button><button data-quality="0.5">Low</button></div>
+          </div>
+        </div>
+      </details>
+      <details open>
+        <summary>Detail</summary>
+        <div class="body">
+          <div class="control"><div class="control-head"><label for="speckle-range">Ignore specks</label><output id="speckle-val">8</output></div><input type="range" id="speckle-range" min="0" max="32" value="8" /></div>
+          <div class="control"><div class="control-head"><label for="color-range">Color sensitivity</label><output id="color-val">5</output></div><input type="range" id="color-range" min="1" max="8" value="5" /></div>
+          <div class="control"><div class="control-head"><label for="detail-range">Detail</label><output id="detail-val">85</output></div><input type="range" id="detail-range" min="0" max="100" value="85" /></div>
+          <div class="control"><div class="control-head"><label for="corner-range">Corner threshold</label><output id="corner-val">55</output></div><input type="range" id="corner-range" min="0" max="180" value="55" /></div>
+          <div class="control"><div class="control-head"><label for="precision-range">Coordinate decimals</label><output id="precision-val">2</output></div><input type="range" id="precision-range" min="0" max="5" value="2" /></div>
+          <div class="control"><div class="control-head"><label for="smoothing-range">Noise blur</label><output id="smoothing-val">0</output></div><input type="range" id="smoothing-range" min="0" max="5" value="0" /></div>
+          <div class="control"><div class="control-head"><label for="simplify-range">Simplify curves</label><output id="simplify-val">0</output></div><input type="range" id="simplify-range" min="0" max="100" value="0" /></div>
+        </div>
+      </details>
+      <details>
+        <summary>Image adjustments</summary>
+        <div class="body">
+          <div class="control"><div class="control-head"><label for="contrast-range">Contrast</label><output id="contrast-val">0</output></div><input type="range" id="contrast-range" min="-50" max="80" value="0" /></div>
+          <div class="control"><div class="control-head"><label for="brightness-range">Brightness</label><output id="brightness-val">0</output></div><input type="range" id="brightness-range" min="-50" max="50" value="0" /></div>
+          <label class="switch"><span>Grayscale</span><input type="checkbox" id="grayscale-check" /></label>
+          <label class="switch"><span>Invert colors</span><input type="checkbox" id="invert-check" /></label>
+          <label class="switch"><span>Fill transparency with white</span><input type="checkbox" id="flatten-check" /></label>
+          <label class="field">Extra color effect<select id="color-filter"><option value="none">None</option><option value="grayscale">Grayscale</option><option value="bw">Black and white</option><option value="sepia">Sepia</option><option value="invert">Invert</option><option value="posterize">Posterize</option></select></label>
+          <div class="grid2">
+            <label class="field">B&amp;W threshold<input type="number" id="bw-threshold" min="0" max="255" placeholder="128" /></label>
+          </div>
+          <label class="switch"><span>Enhance</span><input type="checkbox" id="enhance-check" /></label>
+          <label class="switch"><span>Sharpen</span><input type="checkbox" id="sharpen-check" /></label>
+          <label class="switch"><span>Antialias</span><input type="checkbox" id="antialias-check" checked /></label>
+          <label class="switch"><span>Despeckle</span><input type="checkbox" id="despeckle-check" /></label>
+          <label class="switch"><span>Equalize</span><input type="checkbox" id="equalize-check" /></label>
+          <label class="switch"><span>Normalize</span><input type="checkbox" id="normalize-check" /></label>
+          <label class="switch"><span>Deskew</span><input type="checkbox" id="deskew-check" /></label>
+        </div>
+      </details>
+      <details>
+        <summary>Size and crop</summary>
+        <div class="body">
+          <label class="field">Maximum image edge<select id="max-edge"><option value="">Preset default</option><option value="1024">1024 px</option><option value="2048">2048 px</option><option value="4096">4096 px</option><option value="0">Original size</option></select></label>
+          <div class="grid2">
+            <label class="field">Width px<input type="number" id="resize-width" min="1" max="4096" placeholder="auto" /></label>
+            <label class="field">Height px<input type="number" id="resize-height" min="1" max="4096" placeholder="auto" /></label>
+            <label class="field">Crop top<input type="number" id="crop-top" min="0" max="100000" placeholder="0" /></label>
+            <label class="field">Crop bottom<input type="number" id="crop-bottom" min="0" max="100000" placeholder="0" /></label>
+            <label class="field">Crop left<input type="number" id="crop-left" min="0" max="100000" placeholder="0" /></label>
+            <label class="field">Crop right<input type="number" id="crop-right" min="0" max="100000" placeholder="0" /></label>
+          </div>
+        </div>
+      </details>
+      <details>
+        <summary>Line art and silhouette</summary>
+        <div class="body">
+          <label class="field">Line-art filter<select id="line-filter"><option value="">None</option></select></label>
+          <label class="field">Filter strength<select id="line-strength"><option value="light">Light</option><option value="medium" selected>Medium</option><option value="strong">Strong</option></select></label>
+          <label class="field row">Silhouette and line color<input type="color" id="ink-color" value="#000000" /></label>
+          <label class="switch"><span>Silhouette from a sketch</span><input type="checkbox" id="silhouette-sketch-check" /></label>
+        </div>
+      </details>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="panel-colors" aria-labelledby="tab-colors" hidden>
+      <details open>
+        <summary>Number of colors</summary>
+        <div class="body">
+          <div class="chips" role="group" aria-label="Number of colors"><button data-count="0" class="active">Auto</button><button data-count="2">2</button><button data-count="3">3</button><button data-count="4">4</button><button data-count="6">6</button><button data-count="8">8</button><button data-count="12">12</button><button data-count="16">16</button></div>
+          <div class="control"><div class="control-head"><label for="colors-range">Exact number</label><output id="colors-val">Auto</output></div><input type="range" id="colors-range" min="0" max="32" value="0" /></div>
+        </div>
+      </details>
+      <details open>
+        <summary>Palette</summary>
+        <div class="body">
+          <p class="hint" id="swatch-empty">Colors appear after tracing.</p>
+          <div id="swatches" class="swatches"></div>
+          <p class="hint">Drag a color onto another to merge them.</p>
+          <div class="row2"><button id="btn-merge-similar">Merge similar</button><button id="btn-pick">Pick from image</button></div>
+          <select id="theme-select" aria-label="Color theme"></select>
+          <button id="btn-save-palette">Save palette</button>
+        </div>
+      </details>
+      <details>
+        <summary>Suggested palettes</summary>
+        <div class="body">
+          <div id="suggested" class="suggested"></div>
+        </div>
+      </details>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="panel-layers" aria-labelledby="tab-layers" hidden>
+      <details open>
+        <summary>Selected shapes</summary>
+        <div class="body">
+          <p class="hint" id="selection-empty">Use the Select tool (V) and click a shape. Shift-click or drag a box for more.</p>
+          <div id="selection-panel" class="stack" hidden>
+            <strong id="sel-count"></strong>
+            <div class="field row"><label><input type="checkbox" id="sel-fill-on" /> Fill</label><input type="color" id="sel-fill" aria-label="Fill color" /></div>
+            <div class="field row"><label><input type="checkbox" id="sel-stroke-on" /> Line</label><span class="inline"><input type="number" id="sel-width" min="0" max="200" step="0.5" aria-label="Line width" /><input type="color" id="sel-stroke" aria-label="Line color" /></span></div>
+            <div class="control"><div class="control-head"><label for="sel-opacity">Opacity %</label><output id="sel-opacity-val">100</output></div><input type="range" id="sel-opacity" min="0" max="100" value="100" /></div>
+            <div class="row4" role="group" aria-label="Overlap order"><button id="btn-front" title="Bring to front">Front</button><button id="btn-forward" title="Bring forward (])">Up</button><button id="btn-backward" title="Send backward ([)">Down</button><button id="btn-back" title="Send to back">Back</button></div>
+            <div class="row4" role="group" aria-label="Flip and resize"><button id="btn-flip-h">Flip ↔</button><button id="btn-flip-v">Flip ↕</button><button id="btn-smaller" aria-label="Make smaller">Size −</button><button id="btn-bigger" aria-label="Make bigger">Size +</button></div>
+            <select id="sel-layer" aria-label="Move to layer"></select>
+            <div class="row2"><button id="btn-duplicate" title="Duplicate (Ctrl+D)">Duplicate</button><button id="btn-delete-shapes" title="Delete">Delete</button></div>
+            <div id="sel-data" class="stack">
+              <label class="field">Path data<textarea id="sel-d" rows="4" spellcheck="false"></textarea></label>
+              <small class="hint" id="sel-info"></small>
+              <div class="row2"><button id="btn-apply-d">Apply path</button><button id="btn-copy-d">Copy data</button></div>
+            </div>
+          </div>
+        </div>
+      </details>
+      <details open>
+        <summary>Layers</summary>
+        <div class="body">
+          <div class="row2"><button id="btn-add-layer">New layer</button><button id="btn-split-layers">Split by color</button></div>
+          <p class="hint" id="layer-empty">Layers appear after tracing.</p>
+          <ol id="layer-list" class="layer-list"></ol>
+          <div class="control"><div class="control-head"><label for="layer-opacity">Active layer opacity %</label><output id="layer-opacity-val">100</output></div><input type="range" id="layer-opacity" min="0" max="100" value="100" /></div>
+          <button id="btn-export-layers">Export each layer</button>
+        </div>
+      </details>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="panel-background" aria-labelledby="tab-background" hidden>
+      <details open>
+        <summary>Remove background</summary>
+        <div class="body">
+          <label class="switch"><span>Remove background</span><input type="checkbox" id="remove-bg-check" autocomplete="off" /></label>
+          <div id="bg-options" class="sub" hidden>
+          <div class="control"><div class="control-head"><label for="bg-strength-range">Removal strength</label><output id="bg-strength-val">40</output></div><input type="range" id="bg-strength-range" min="0" max="100" value="40" /></div>
+          <label class="switch"><span>Also clear enclosed areas</span><input type="checkbox" id="holes-check" checked /></label>
+          </div>
+          <label class="switch"><span>Flatten glows</span><input type="checkbox" id="clean-check" autocomplete="off" /></label>
+          <label class="switch"><span>AI background removal</span><input type="checkbox" id="ai-check" autocomplete="off" /></label>
+          <p class="hint">For single areas use the Keep and Remove tools.</p>
+        </div>
+      </details>
+      <details open id="backdrop-section">
+        <summary>Backdrop and effects</summary>
+        <div class="body">
+          <img id="bd-preview" class="preview" alt="Export preview" hidden />
+          <p class="hint">Shown here and applied on export.</p>
+          <label class="field">Backdrop<select id="bd-fill"><option value="none">Transparent</option><option value="solid">Solid color</option><option value="gradient">Gradient</option><option value="image">Image</option></select></label>
+          <label class="field row">Color<input type="color" id="bd-color" value="#ffffff" /></label>
+          <label class="field row">Gradient end<input type="color" id="bd-color2" value="#e8843c" /></label>
+          <button type="button" data-open="bd-image">Choose backdrop image</button><input type="file" id="bd-image" accept="image/png,image/jpeg,image/webp" hidden />
+          <label class="field">Frame<select id="bd-frame"><option value="none">None</option><option value="circle">Circle</option><option value="rounded">Rounded square</option></select></label>
+          <div class="control"><div class="control-head"><label for="bd-padding-range">Padding %</label><output id="bd-padding-val">0</output></div><input type="range" id="bd-padding-range" min="0" max="30" value="0" /></div>
+          <label class="switch"><span>Trim empty space</span><input type="checkbox" id="bd-trim-check" autocomplete="off" /></label>
+          <div class="control"><div class="control-head"><label for="bd-outline-range">Sticker outline</label><output id="bd-outline-val">0</output></div><input type="range" id="bd-outline-range" min="0" max="40" value="0" /></div>
+          <label class="field row">Outline color<input type="color" id="bd-outline-color" value="#ffffff" /></label>
+          <label class="switch"><span>Drop shadow</span><input type="checkbox" id="bd-shadow-check" /></label>
+        </div>
+      </details>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="panel-finish" aria-labelledby="tab-finish" hidden>
+      <details open>
+        <summary>Shapes</summary>
+        <div class="body">
+          <label class="switch"><span>Cut shapes out (no overlap)</span><input type="checkbox" id="cutout-check" /></label>
+          <label class="switch"><span>Smooth gradients</span><input type="checkbox" id="gradient-check" /></label>
+          <label class="field">Mirror<select id="mirror"><option value="none">Off</option><option value="left">Copy left half</option><option value="right">Copy right half</option><option value="top">Copy top half</option></select></label>
+          <button id="btn-clean-shapes">Clean up circles and lines</button>
+        </div>
+      </details>
+      <details>
+        <summary>Cutting check</summary>
+        <div class="body">
+          <label class="field row">Smallest cuttable px<input type="number" id="cut-size" min="1" max="200" value="8" /></label>
+          <div class="row2"><button id="btn-cut-check">Check pieces</button><button id="btn-cut-remove" disabled>Remove pieces</button></div>
+          <p class="hint" id="cut-result" role="status"></p>
+        </div>
+      </details>
+      <details open>
+        <summary>SVG output</summary>
+        <div class="body">
+          <label class="field">SVG decimals<select id="svgo-precision"><option value="3">3</option><option value="2" selected>2</option><option value="1">1</option><option value="0">0</option><option value="off">No optimization</option></select></label>
+          <div class="grid2">
+            <label class="field">DPI<input type="number" id="dpi" min="10" max="1200" placeholder="none" /></label>
+          </div>
+          <label class="switch"><span>Registration marks</span><input type="checkbox" id="marks-check" /></label>
+          <dl class="stats" aria-live="polite">
+            <dt>Traced</dt><dd id="stat-original">–</dd>
+            <dt>Cleaned</dt><dd id="stat-cleaned">–</dd>
+            <dt>Optimized</dt><dd id="stat-optimized">–</dd>
+          </dl>
+        </div>
+      </details>
+      <details open>
+        <summary>Other formats</summary>
+        <div class="body">
+          <div class="row2"><button id="btn-pdf">PDF</button><button id="btn-dxf">DXF</button></div>
+          <div class="row2"><button id="btn-layers">Color layers</button><button id="btn-icons">Icon set</button></div>
+        </div>
+      </details>
+        </div>
+        </div>
+        <div class="export-bar">
+          <button id="btn-copy" disabled>Copy SVG</button>
+          <button id="btn-png2" disabled>PNG 2×</button>
+          <button id="btn-png4" disabled>PNG 4×</button>
+        </div>
+      </aside>
+    </main>
+
+    <dialog id="compare-dialog" aria-labelledby="compare-title">
+      <header><h2 id="compare-title">Pick a result</h2><button id="compare-close">Close</button></header>
+      <div id="compare-grid"></div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
